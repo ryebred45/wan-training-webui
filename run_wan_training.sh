@@ -14,8 +14,6 @@ ACCELERATE="/venv/main/bin/accelerate" #todo install in provisioning if errors
 
 VAE="$MUSUBI_DIR/models/vae/split_files/vae/wan_2.1_vae.safetensors"
 T5="$MUSUBI_DIR/models/text_encoders/models_t5_umt5-xxl-enc-bf16.pth"
-T2V_HIGH_DIT="$MUSUBI_DIR/models/diffusion_models/split_files/diffusion_models/wan2.2_t2v_high_noise_14B_fp16.safetensors"
-T2V_LOW_DIT="$MUSUBI_DIR/models/diffusion_models/split_files/diffusion_models/wan2.2_t2v_low_noise_14B_fp16.safetensors"
 I2V_HIGH_DIT="$MUSUBI_DIR/models/diffusion_models/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp16.safetensors"
 I2V_LOW_DIT="$MUSUBI_DIR/models/diffusion_models/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp16.safetensors"
 
@@ -49,7 +47,7 @@ Optional arguments (defaults are used when omitted):
   --max-data-loader-workers N      Data loader workers
   --upload-cloud [Y|N]             Upload outputs to configured cloud storage
   --shutdown-instance [Y|N]        Shut down Vast.ai instance after training
-  --mode [t2v|i2v]                 Select the training task (text-to-video or image-to-video)
+  --mode [i2v]                     Select the training task (text-to-video or image-to-video)
   --noise-mode [both|high|low]     Choose whether to train high noise, low noise, or both
   --cloud-connection-id VALUE      Upload to a specific Vast.ai cloud connection
   --auto-confirm                   No-op (retained for compatibility)
@@ -558,7 +556,7 @@ main() {
   DATASET="${DATASET_INPUT:-$DEFAULT_DATASET}"
   echo "Dataset path: $DATASET"
 
-  local training_mode="${TRAINING_MODE_INPUT:-t2v}"
+  local training_mode="${TRAINING_MODE_INPUT:-i2v}"
   echo "Training task: $training_mode"
   training_mode=${training_mode,,}
 
@@ -595,14 +593,6 @@ main() {
   local TIMESTEP_BOUNDARY
 
   case "$training_mode" in
-    t2v)
-      TRAIN_TASK="t2v-A14B"
-      HIGH_DIT="$T2V_HIGH_DIT"
-      LOW_DIT="$T2V_LOW_DIT"
-      HIGH_TITLE="${TITLE_PREFIX}_Wan2.2_high"
-      LOW_TITLE="${TITLE_PREFIX}_Wan2.2_low"
-      TIMESTEP_BOUNDARY=875
-      ;;
     i2v)
       TRAIN_TASK="i2v-A14B"
       HIGH_DIT="$I2V_HIGH_DIT"
@@ -613,7 +603,7 @@ main() {
       TIMESTEP_BOUNDARY=900
       ;;
     *)
-      echo "Invalid training mode: $training_mode. Use 't2v' or 'i2v'." >&2
+      echo "Invalid training mode: $training_mode. Use 'i2v'." >&2
       exit 1
       ;;
   esac
